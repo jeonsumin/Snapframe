@@ -1,0 +1,10 @@
+{
+  "project": "{프로젝트명}",
+  "phases": [
+    {
+      "dir": "0-mvp",
+      "name": "MVP",
+      "status": "pending"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "project": "{프로젝트명}",
+  "phase": "mvp",
+  "steps": [
+    {
+      "step": 0,
+      "name": "project-init",
+      "status": "pending"
+    },
+    {
+      "step": 1,
+      "name": "core-feature",
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "name": "ui",
+      "status": "pending"
+    }
+  ]
+}
