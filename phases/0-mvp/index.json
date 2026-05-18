@@ -1,21 +1,44 @@
 {
-  "project": "{프로젝트명}",
+  "project": "Snapframe",
   "phase": "mvp",
   "steps": [
     {
       "step": 0,
       "name": "project-init",
-      "status": "pending"
+      "status": "completed",
+      "started_at": "2026-05-18T22:16:26+0900",
+      "summary": "Next.js 15 (Tailwind v3) + TypeScript + ESLint 프로젝트 생성, CSS 변수·Inter/Noto Sans KR 폰트 설정 완료, 디렉토리 구조 생성"
     },
     {
       "step": 1,
-      "name": "core-feature",
+      "name": "types-and-design-tokens",
       "status": "pending"
     },
     {
       "step": 2,
-      "name": "ui",
+      "name": "svg-mockup-components",
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "name": "canvas-layouts",
+      "status": "pending"
+    },
+    {
+      "step": 4,
+      "name": "image-upload",
+      "status": "pending"
+    },
+    {
+      "step": 5,
+      "name": "capture-and-download",
+      "status": "pending"
+    },
+    {
+      "step": 6,
+      "name": "editor-assembly",
       "status": "pending"
     }
-  ]
+  ],
+  "created_at": "2026-05-18T22:16:26+0900"
 }
