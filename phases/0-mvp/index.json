@@ -21,7 +21,10 @@
     {
       "step": 2,
       "name": "svg-mockup-components",
-      "status": "pending"
+      "status": "completed",
+      "started_at": "2026-05-18T22:27:44+0900",
+      "completed_at": "2026-05-18T22:29:30+0900",
+      "summary": "IphoneMockup·ImacMockup SVG 컴포넌트 구현, clipPath 마스킹·placeholder·opacity 동작 확인"
     },
     {
       "step": 3,
