@@ -39,7 +39,7 @@
       "name": "image-upload",
       "status": "completed",
       "started_at": "2026-05-18T22:40:35+0900",
-      "completed_at": "2026-05-18T22:47:30+0900",
+      "completed_at": "2026-05-18T22:48:08+0900",
       "summary": "useImageUpload 훅(검증·FileReader·aspectWarning) 구현 및 테스트 통과, ImageUploader 드롭존 5상태 구현"
     },
     {
