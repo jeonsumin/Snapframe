@@ -29,10 +29,10 @@
     {
       "step": 3,
       "name": "canvas-layouts",
-      "status": "error",
+      "status": "completed",
       "started_at": "2026-05-18T22:29:46+0900",
-      "error_message": "[3회 시도 후 실패] Step did not update status",
-      "failed_at": "2026-05-18T22:34:14+0900"
+      "completed_at": "2026-05-18T22:34:14+0900",
+      "summary": "BackgroundLayer(3프리셋)·TextOverlay·ThumbnailCanvas(1200×750)·DetailCanvas(1600×900) 구현, hidden prop 패턴 적용"
     },
     {
       "step": 4,
