@@ -1,103 +1,194 @@
-import Image from "next/image";
+'use client'
+
+import { useRef, useState, useEffect } from 'react'
+import type { EditorState, ImageMode } from '@/types/editor'
+import { DESIGN_TOKENS, calculatePreviewScale } from '@/lib/canvas'
+import { ModeToggle } from '@/components/editor/ModeToggle'
+import { ImageUploader } from '@/components/editor/ImageUploader'
+import { TextInput } from '@/components/editor/TextInput'
+import { BackgroundPicker } from '@/components/editor/BackgroundPicker'
+import DownloadButton from '@/components/ui/DownloadButton'
+import ThumbnailCanvas from '@/components/canvas/ThumbnailCanvas'
+import DetailCanvas from '@/components/canvas/DetailCanvas'
+
+const INITIAL_STATE: EditorState = {
+  mode: 'thumbnail',
+  mobileImage: null,
+  desktopImage: null,
+  projectName: '',
+  projectDesc: '',
+  background: 'dark-flat',
+}
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [state, setState] = useState<EditorState>(INITIAL_STATE)
+  const [previewOpacity, setPreviewOpacity] = useState(1)
+  const [availableSize, setAvailableSize] = useState({ w: 0, h: 0 })
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+  const previewRef = useRef<HTMLDivElement>(null)
+  const thumbnailRef = useRef<HTMLDivElement>(null)
+  const detailRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = previewRef.current
+    if (!el) return
+    const ro = new ResizeObserver(([entry]) => {
+      setAvailableSize({ w: entry.contentRect.width, h: entry.contentRect.height })
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  function handleModeChange(newMode: ImageMode) {
+    setPreviewOpacity(0)
+    setTimeout(() => {
+      setState((prev) => ({ ...prev, mode: newMode }))
+      setPreviewOpacity(1)
+    }, 150)
+  }
+
+  const canvasW =
+    state.mode === 'thumbnail' ? DESIGN_TOKENS.canvas.thumbnail.w : DESIGN_TOKENS.canvas.detail.w
+  const canvasH =
+    state.mode === 'thumbnail' ? DESIGN_TOKENS.canvas.thumbnail.h : DESIGN_TOKENS.canvas.detail.h
+
+  const scale =
+    availableSize.w > 0 && availableSize.h > 0
+      ? calculatePreviewScale(canvasW, canvasH, availableSize.w, availableSize.h)
+      : 0
+
+  const isDownloadDisabled = !state.mobileImage && !state.desktopImage
+  const downloadRef = (
+    state.mode === 'thumbnail' ? thumbnailRef : detailRef
+  ) as React.RefObject<HTMLDivElement>
+
+  return (
+    <div className="flex flex-col h-screen overflow-hidden">
+      <header className="h-12 flex items-center px-4 border-b border-[color:var(--border-default)] flex-shrink-0">
+        <span className="text-sm font-semibold text-[color:var(--text-primary)]">Snapframe</span>
+      </header>
+
+      <div className="flex flex-1 overflow-hidden">
+        {/* Settings panel */}
+        <aside className="w-72 flex-shrink-0 overflow-y-auto border-r border-[color:var(--border-default)] bg-[color:var(--bg-panel)]">
+          <div className="border-b border-[color:var(--border-default)] px-4 py-4">
+            <p className="text-xs font-medium text-[color:var(--text-tertiary)] uppercase tracking-wider mb-3">
+              모드
+            </p>
+            <ModeToggle mode={state.mode} onChange={handleModeChange} />
+          </div>
+
+          <div className="border-b border-[color:var(--border-default)] px-4 py-4">
+            <p className="text-xs font-medium text-[color:var(--text-tertiary)] uppercase tracking-wider mb-3">
+              모바일 이미지
+            </p>
+            <ImageUploader
+              target="iphone"
+              image={state.mobileImage}
+              onUpload={(img) => setState((prev) => ({ ...prev, mobileImage: img }))}
+              onRemove={() => setState((prev) => ({ ...prev, mobileImage: null }))}
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+          </div>
+
+          <div className="border-b border-[color:var(--border-default)] px-4 py-4">
+            <p className="text-xs font-medium text-[color:var(--text-tertiary)] uppercase tracking-wider mb-3">
+              데스크탑 이미지
+            </p>
+            <ImageUploader
+              target="imac"
+              image={state.desktopImage}
+              onUpload={(img) => setState((prev) => ({ ...prev, desktopImage: img }))}
+              onRemove={() => setState((prev) => ({ ...prev, desktopImage: null }))}
+            />
+          </div>
+
+          <div className="border-b border-[color:var(--border-default)] px-4 py-4">
+            <p className="text-xs font-medium text-[color:var(--text-tertiary)] uppercase tracking-wider mb-3">
+              텍스트
+            </p>
+            <div className="flex flex-col gap-3">
+              <TextInput
+                label="프로젝트명"
+                value={state.projectName}
+                onChange={(v) => setState((prev) => ({ ...prev, projectName: v }))}
+                maxLength={40}
+                placeholder="프로젝트 이름"
+              />
+              <TextInput
+                label="설명"
+                value={state.projectDesc}
+                onChange={(v) => setState((prev) => ({ ...prev, projectDesc: v }))}
+                maxLength={80}
+                multiline
+                placeholder="프로젝트 설명"
+              />
+            </div>
+          </div>
+
+          <div className="px-4 py-4">
+            <p className="text-xs font-medium text-[color:var(--text-tertiary)] uppercase tracking-wider mb-3">
+              배경
+            </p>
+            <BackgroundPicker
+              value={state.background}
+              onChange={(v) => setState((prev) => ({ ...prev, background: v }))}
+            />
+          </div>
+        </aside>
+
+        {/* Canvas area */}
+        <div className="flex-1 flex flex-col overflow-hidden">
+          <div
+            ref={previewRef}
+            className="flex-1 flex items-center justify-center bg-[color:var(--canvas-preview-bg)]"
           >
-            Read our docs
-          </a>
+            {scale > 0 && (
+              <div
+                style={{
+                  transform: `scale(${scale})`,
+                  transformOrigin: 'center center',
+                  opacity: previewOpacity,
+                  transition: 'opacity 150ms ease',
+                  filter: 'drop-shadow(0 24px 60px rgba(0,0,0,0.8))',
+                }}
+              >
+                {state.mode === 'thumbnail' ? (
+                  <ThumbnailCanvas state={state} />
+                ) : (
+                  <DetailCanvas state={state} />
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="h-14 flex items-center justify-end px-4 border-t border-[color:var(--border-default)] flex-shrink-0">
+            <DownloadButton
+              canvasRef={downloadRef}
+              mode={state.mode}
+              projectName={state.projectName}
+              disabled={isDownloadDisabled}
+            />
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      </div>
+
+      {/* Hidden export canvases — fixed position keeps them out of the layout */}
+      <div
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          visibility: 'hidden',
+          pointerEvents: 'none',
+        }}
+      >
+        <div ref={thumbnailRef}>
+          <ThumbnailCanvas state={state} />
+        </div>
+        <div ref={detailRef}>
+          <DetailCanvas state={state} />
+        </div>
+      </div>
     </div>
-  );
+  )
 }
