@@ -15,7 +15,7 @@
       "name": "types-and-design-tokens",
       "status": "completed",
       "started_at": "2026-05-18T22:22:32+0900",
-      "completed_at": "2026-05-18T22:26:00+0900",
+      "completed_at": "2026-05-18T22:27:44+0900",
       "summary": "types/editor.ts 타입 정의 완료, lib/canvas.ts DESIGN_TOKENS·validateFile·getAspectWarning·toFilename·calculatePreviewScale 구현 및 테스트 통과"
     },
     {
