@@ -47,7 +47,7 @@
       "name": "capture-and-download",
       "status": "completed",
       "started_at": "2026-05-18T22:48:09+0900",
-      "completed_at": "2026-05-18T23:10:00+0900",
+      "completed_at": "2026-05-18T22:50:16+0900",
       "summary": "useHtml2Canvas 훅(fonts.ready·중복방지·iOS fallback) 구현, DownloadButton 3상태 스타일 구현, 2×해상도 PNG export 확인"
     },
     {
