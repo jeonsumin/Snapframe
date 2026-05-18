@@ -1,5 +1,5 @@
 {
-  "project": "{프로젝트명}",
+  "project": "Snapframe",
   "phases": [
     {
       "dir": "0-mvp",
