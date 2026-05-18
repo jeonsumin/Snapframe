@@ -4,7 +4,8 @@
     {
       "dir": "0-mvp",
       "name": "MVP",
-      "status": "pending"
+      "status": "error",
+      "failed_at": "2026-05-18T22:34:14+0900"
     }
   ]
 }
