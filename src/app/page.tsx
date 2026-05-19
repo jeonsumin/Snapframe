@@ -172,13 +172,12 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Hidden export canvases — fixed position keeps them out of the layout */}
+      {/* Hidden export canvases — moved off-screen so html2canvas can capture them */}
       <div
         style={{
           position: 'fixed',
-          top: 0,
-          left: 0,
-          visibility: 'hidden',
+          top: '-9999px',
+          left: '-9999px',
           pointerEvents: 'none',
         }}
       >
